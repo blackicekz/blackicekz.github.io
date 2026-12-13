@@ -1,0 +1,16 @@
+title: Черный лёд — хакерспейс в Алматы
+description: Black Ice — независимая лаборатория и сообщество инженеров, мейкеров и исследователей ИБ в Алматы.
+url: "https://blackice.kz"
+lang: ru
+
+# Theme for Markdown pages such as about.md (index.html is a standalone page without front matter)
+theme: minima
+
+plugins:
+  - jekyll-feed
+  - jemoji
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
