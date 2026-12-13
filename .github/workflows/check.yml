@@ -1,0 +1,29 @@
+# Та же проверка, что агенты и люди запускают локально: python3 scripts/check.py.
+# Результат виден в PR — и людям, и агентам (Claude, Codex), которые его доработывают.
+
+name: Проверка
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # нужна история main для проверки версий ?v= тура
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: pip install pyyaml
+
+      - run: python3 scripts/check.py

@@ -14,3 +14,7 @@ exclude:
   - README.md
   - Gemfile
   - Gemfile.lock
+  - AGENTS.md
+  - CLAUDE.md
+  - docs/agents.md
+  - scripts

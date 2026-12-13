@@ -1,0 +1,66 @@
+# Агент Claude для задач (Issues) и PR этого репозитория.
+#
+# Как запустить (нужны права на запись в репозиторий):
+#   - повесить на Issue метку `claude`;
+#   - или написать в Issue / PR комментарий с `@claude` и задачей.
+# Правила работы агента лежат в AGENTS.md (CLAUDE.md подключает его). Настройка: docs/agents.md.
+
+name: Claude
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+# Один запуск на Issue/PR за раз; новый запрос ждёт окончания предыдущего.
+concurrency:
+  group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    # Отсекаем лишние запуски ещё до старта раннера: метка `claude` или упоминание
+    # @claude от участника с правами. Сам action дополнительно проверяет,
+    # что у автора события есть права на запись.
+    if: |
+      (github.event_name == 'issues' && github.event.label.name == 'claude') ||
+      (github.event_name == 'issue_comment' &&
+        contains(github.event.comment.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'pull_request_review_comment' &&
+        contains(github.event.comment.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+      (github.event_name == 'pull_request_review' &&
+        contains(github.event.review.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - run: pip install pyyaml
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # Один из двух секретов репозитория (Settings → Secrets and variables → Actions).
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          label_trigger: claude
+          trigger_phrase: "@claude"
+          branch_prefix: claude/
+          track_progress: true
+          claude_args: |
+            --max-turns 40
+            --allowedTools "Bash(python3 scripts/check.py),Bash(node --check:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*)"
