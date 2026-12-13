@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>3D-тур — Черный лёд, хакерспейс в Алматы</title>
+    <meta name="description" content="Виртуальный 360° тур по хакерспейсу Black Ice в Алматы: гостиная, кухня, мастерская, ДнД-шная, ретромузей и митапная.">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="vendor/pannellum/pannellum.css">
+    <link rel="stylesheet" href="tour.css?v=4">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
+</head>
+
+<body>
+
+    <div id="panorama" aria-label="Панорама 360°"></div>
+
+    <header class="tour-header">
+        <a class="tour-logo" href="../" title="На главную">
+            <img src="../images/logo.svg" alt="Black Ice — на главную">
+        </a>
+        <div class="tour-title">
+            <span class="tour-kicker">3D-тур</span>
+            <h1 id="room-title">Гостиная</h1>
+        </div>
+    </header>
+
+    <div class="light-panel" id="light-panel">
+        <button type="button" class="switch" id="light-switch" role="switch" aria-checked="true">
+            <span class="switch__plate"><span class="switch__key"></span></span>
+            <span class="switch__label">Верхний свет</span>
+        </button>
+        <p class="light-panel__hint" id="light-hint"></p>
+        <div class="light-panel__modes" id="light-modes"></div>
+    </div>
+
+    <nav class="room-nav" aria-label="Помещения">
+        <ul id="room-list"></ul>
+    </nav>
+
+    <div class="debug" id="debug" hidden></div>
+
+    <noscript><p class="tour-error">Для 3D-тура нужен включённый JavaScript.</p></noscript>
+
+    <script src="vendor/pannellum/pannellum.js"></script>
+    <script src="tour.js?v=4"></script>
+
+</body>
+</html>
