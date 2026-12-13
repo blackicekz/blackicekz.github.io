@@ -1,0 +1,232 @@
+/* Black Ice — 3D tour */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    color: #fff;
+    font-family: "Gothic A1", "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: hidden;
+}
+
+#panorama {
+    position: fixed;
+    inset: 0;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* header ------------------------------------------------------------ */
+.tour-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 24px 40px;
+    background: linear-gradient(rgba(0,0,0,.75), rgba(0,0,0,0));
+    pointer-events: none;
+    z-index: 10;
+}
+.tour-logo { pointer-events: auto; display: block; }
+.tour-logo img { display: block; height: 40px; width: auto; }
+.tour-title { line-height: 1.1; }
+.tour-kicker {
+    font-size: 11px;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: #e74c3c;
+}
+.tour-title h1 {
+    margin: 4px 0 0;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* light switch ------------------------------------------------------ */
+.light-panel {
+    position: fixed;
+    top: 18px; right: 24px;
+    width: 230px;
+    padding: 14px 16px;
+    background: rgba(10,10,10,.72);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    backdrop-filter: blur(6px);
+    z-index: 10;
+}
+.switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: left;
+}
+.switch:disabled { cursor: default; opacity: .45; }
+.switch__plate {
+    position: relative;
+    flex: none;
+    width: 38px; height: 54px;
+    border-radius: 6px;
+    background: linear-gradient(#f4f1ea, #d9d4c8);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.5);
+}
+.switch__key {
+    position: absolute;
+    left: 7px; right: 7px; top: 7px; bottom: 7px;
+    border-radius: 4px;
+    background: linear-gradient(#ffffff 0%, #ffffff 48%, #c9c3b5 52%, #e8e3d8 100%);
+    box-shadow: 0 1px 2px rgba(0,0,0,.35);
+    transition: background .15s;
+}
+.switch.is-off .switch__key {
+    background: linear-gradient(#e8e3d8 0%, #c9c3b5 48%, #ffffff 52%, #ffffff 100%);
+}
+.switch__plate::after {             /* indicator LED */
+    content: "";
+    position: absolute;
+    top: -9px; left: 50%;
+    width: 6px; height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: #ffd76a;
+    box-shadow: 0 0 8px #ffd76a;
+}
+.switch.is-off .switch__plate::after { background: #444; box-shadow: none; }
+.switch__label { font-size: 15px; font-weight: 600; }
+.switch:focus-visible { outline: 2px solid #e74c3c; outline-offset: 4px; }
+
+.light-panel__hint {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: rgba(255,255,255,.65);
+}
+.light-panel__modes { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.light-panel__modes:empty { display: none; }
+.light-panel__modes button {
+    padding: 6px 10px;
+    font-size: 12px;
+    text-align: left;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 6px;
+}
+.light-panel__modes button.is-active { border-color: #ffb347; background: rgba(255,179,71,.15); }
+
+/* room navigation --------------------------------------------------- */
+.room-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    padding: 40px 16px 18px;
+    background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.8));
+    z-index: 10;
+    pointer-events: none;
+}
+.room-nav ul {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    pointer-events: auto;
+}
+.room-nav button {
+    white-space: nowrap;
+    padding: 9px 16px;
+    font-size: 14px;
+    background: rgba(20,20,20,.75);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px;
+    transition: border-color .15s, background .15s;
+}
+.room-nav button:hover { border-color: rgba(255,255,255,.6); }
+.room-nav button.is-active { background: #fff; color: #000; border-color: #fff; }
+.room-nav__dark { margin-left: 6px; font-size: 12px; }
+
+/* hotspots ---------------------------------------------------------- */
+.hs-base { width: 0; height: 0; }   /* pannellum positions this point */
+.hs {
+    position: relative;
+}
+.hs--door::before,
+.hs--info::before {
+    content: "";
+    position: absolute;
+    left: -22px; top: -22px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.hs--door::before {
+    background: rgba(231,76,60,.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 4l8 8h-5v8h-6v-8H4z'/%3E%3C/svg%3E") center/22px no-repeat;
+    box-shadow: 0 0 0 4px rgba(231,76,60,.3), 0 4px 12px rgba(0,0,0,.5);
+    animation: hs-pulse 2.2s ease-in-out infinite;
+}
+.hs--info::before {
+    left: -15px; top: -15px;
+    width: 30px; height: 30px;
+    background: rgba(255,255,255,.9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23111'%3E%3Cpath d='M11 10h2v8h-2zM11 6h2v2h-2z'/%3E%3C/svg%3E") center/18px no-repeat;
+    box-shadow: 0 2px 8px rgba(0,0,0,.5);
+    cursor: help;
+}
+.hs__label {
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 5px 10px;
+    font-size: 13px;
+    background: rgba(0,0,0,.8);
+    border-radius: 4px;
+    pointer-events: none;
+}
+.hs--info .hs__label { opacity: 0; transition: opacity .15s; top: 22px; }
+.hs--info:hover .hs__label { opacity: 1; }
+.hs--door:focus-visible { outline: none; }
+.hs--door:focus-visible::before { box-shadow: 0 0 0 4px #fff; }
+
+@keyframes hs-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(231,76,60,.3), 0 4px 12px rgba(0,0,0,.5); }
+    50%      { box-shadow: 0 0 0 10px rgba(231,76,60,.1), 0 4px 12px rgba(0,0,0,.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hs--door::before { animation: none; }
+}
+
+/* pannellum chrome --------------------------------------------------- */
+.pnlm-controls-container { top: auto; bottom: 90px; left: 16px; }
+.pnlm-load-box { background: rgba(0,0,0,.75); }
+
+.debug {
+    position: fixed;
+    left: 50%; top: 90px;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    font: 13px/1.3 Consolas, monospace;
+    background: #ffeb3b;
+    color: #000;
+    border-radius: 4px;
+    z-index: 20;
+}
+.tour-error { position: fixed; top: 45%; width: 100%; text-align: center; }
+
+/* small screens ------------------------------------------------------ */
+@media (max-width: 640px) {
+    .tour-header { padding: 12px 14px 30px; gap: 12px; }
+    .tour-logo img { height: 30px; }
+    .tour-title h1 { font-size: 17px; }
+    .light-panel { top: auto; bottom: 74px; right: 12px; width: auto; max-width: 60vw; padding: 10px 12px; }
+    .light-panel__hint { display: none; }
+    .switch__plate { width: 30px; height: 42px; }
+    .room-nav { padding: 30px 8px 12px; }
+    .room-nav ul { justify-content: flex-start; }
+    .pnlm-controls-container { bottom: 74px; }
+}
