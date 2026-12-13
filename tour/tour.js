@@ -20,8 +20,8 @@
         { id: "kuhnya",      title: "Кухня",      entry: "kuhnya" },
         { id: "masterskaya", title: "Мастерская", entry: "masterskaya" },
         { id: "dnd",         title: "ДнД-шная",   entry: "dnd" },
-        { id: "retro",       title: "Ретромузей", entry: "retro_vhod" },
-        { id: "meetup",      title: "Митапная",   entry: "meetup_vhod" }
+        { id: "retro",       title: "Ретромузей", entry: "retro_main" },
+        { id: "meetup",      title: "Митапная",   entry: "meetup_main" }
     ];
 
     const LOCATIONS = {
@@ -29,8 +29,8 @@
             room: "gostinaya", yaw: -30,
             variants: [{ img: "gostinaya.jpg", label: "Верхний свет" }],
             links: [
-                { to: "kuhnya",      yaw: -95, pitch: -4 },
-                { to: "masterskaya", yaw: 127, pitch: -4 }
+                { to: "kuhnya",      yaw: -79, pitch: -4 },
+                { to: "masterskaya", yaw: 136, pitch: -4 }
             ],
             info: [
                 { yaw: 62,   pitch: -2,  text: "Вход в спейс" },
@@ -41,9 +41,9 @@
             room: "kuhnya", yaw: 60,
             variants: [{ img: "kuhnya.jpg", label: "Верхний свет" }],
             links: [
-                { to: "gostinaya",   yaw: -125, pitch: -4 },
-                { to: "meetup_vhod", yaw: -40,  pitch: -4 },
-                { to: "retro_vhod",  yaw: -168, pitch: -4 }
+                { to: "gostinaya",   yaw: -106, pitch: -4 },
+                { to: "meetup_vhod", yaw: -28,  pitch: -4 },
+                { to: "retro_vhod",  yaw: -162, pitch: -4 }
             ],
             info: [
                 { yaw: 75, pitch: -6, text: "Чай, кофе, кулер — общие" }
@@ -53,8 +53,8 @@
             room: "masterskaya", yaw: 0,
             variants: [{ img: "masterskaya.jpg", label: "Верхний свет" }],
             links: [
-                { to: "gostinaya", yaw: -75, pitch: -5 },
-                { to: "dnd",       yaw: 75,  pitch: -5 }
+                { to: "gostinaya", yaw: -62, pitch: -5 },
+                { to: "dnd",       yaw: 83,  pitch: -5 }
             ],
             info: [
                 { yaw: 12,   pitch: -14, text: "Гитары" },
@@ -80,7 +80,7 @@
             links: [
                 { to: "kuhnya",       yaw: -20, pitch: -4 },
                 { to: "retro_center", yaw: 120, pitch: -15 },
-                { to: "retro_main",   yaw: 80,  pitch: -8 }
+                { to: "retro_main",   yaw: 88,  pitch: -4 }
             ],
             info: [
                 { yaw: 150, pitch: -5, text: "Ламповые телевизоры и консоли" }
@@ -91,7 +91,7 @@
             variants: [{ img: "retro-center.jpg", label: "Верхний свет" }],
             links: [
                 { to: "retro_vhod", yaw: -165, pitch: -8 },
-                { to: "retro_main", yaw: -60,  pitch: -12 }
+                { to: "retro_main", yaw: -45,  pitch: -10 }
             ],
             info: [
                 { yaw: 75, pitch: -10, text: "Коллекция ретро-компьютеров" }
@@ -104,11 +104,11 @@
                 { img: "retro-orange.jpg", label: "Оранжевая подсветка", dy: 0 }
             ],
             links: [
-                { to: "retro_vhod",   yaw: -105, pitch: -6 },
-                { to: "retro_center", yaw: -150, pitch: -12 }
+                { to: "retro_vhod",   yaw: -100, pitch: -5 },
+                { to: "retro_center", yaw: -78,  pitch: -14 }
             ],
             info: [
-                { yaw: -18, pitch: -8, text: "3D-принтер" },
+                { yaw: -3,  pitch: -8, text: "3D-принтер" },
                 { yaw: 30,  pitch: 6,  text: "Маркерная доска" },
                 { yaw: 145, pitch: -4, text: "Ретро-компьютер в работе" }
             ]
@@ -117,7 +117,7 @@
             room: "meetup", yaw: -150, label: "вход",
             variants: [{ img: "meetup-vhod.jpg", label: "Верхний свет" }],
             links: [
-                { to: "kuhnya",      yaw: -95, pitch: -4 },
+                { to: "kuhnya",      yaw: -90, pitch: -4 },
                 { to: "meetup_main", yaw: 175, pitch: -12 }
             ],
             info: [
@@ -160,6 +160,12 @@
         return loc.label ? room.title + " — " + loc.label : room.title;
     }
 
+    // label for a hotspot that leads to another spot in the same room
+    function spotLabel(locId) {
+        const l = LOCATIONS[locId].label || "";
+        return l.charAt(0).toUpperCase() + l.slice(1);
+    }
+
     function variantFor(locId) {
         const n = LOCATIONS[locId].variants.length;
         if (lightsOn || n === 1) return 0;
@@ -200,7 +206,7 @@
                         createTooltipArgs: {
                             kind: "door",
                             to: link.to,
-                            text: sameRoom ? "Подойти ближе" : locTitle(link.to)
+                            text: sameRoom ? spotLabel(link.to) : locTitle(link.to)
                         },
                         clickHandlerFunc: () => goTo(link.to)
                     });
@@ -301,9 +307,13 @@
         $switch.setAttribute("aria-checked", String(on));
         $switch.classList.toggle("is-off", !on);
         $switch.disabled = !canSwitch;
+        const darkSpotInRoom = Object.keys(LOCATIONS).some(id =>
+            id !== current.loc && LOCATIONS[id].room === loc.room && LOCATIONS[id].variants.length > 1);
         $hint.textContent = canSwitch
             ? (on ? "Выключите свет и посмотрите, как здесь вечером" : loc.variants[current.variant].label)
-            : "Здесь снимали только при верхнем свете";
+            : darkSpotInRoom
+                ? "Подойдите ближе (красная кнопка) — там можно выключить свет"
+                : "Здесь снимали только при верхнем свете";
 
         $modes.innerHTML = "";
         if (canSwitch && !on && loc.variants.length > 2) {
@@ -346,6 +356,7 @@
     if (DEBUG) {
         const $debug = document.getElementById("debug");
         $debug.hidden = false;
+        window.tourViewer = viewer;     // for poking around in the console
         $debug.textContent = "debug: кликните по панораме";
         viewer.on("mouseup", (e) => {
             const [pitch, yaw] = viewer.mouseEventToCoords(e);

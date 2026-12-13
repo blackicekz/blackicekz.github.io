@@ -151,10 +151,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .room-nav__dark { margin-left: 6px; font-size: 12px; }
 
 /* hotspots ---------------------------------------------------------- */
-.hs-base { width: 0; height: 0; }   /* pannellum positions this point */
-.hs {
-    position: relative;
-}
+/* pannellum positions this zero-size point absolutely; keep its position: absolute */
+.hs-base { width: 0; height: 0; }
 .hs--door::before,
 .hs--info::before {
     content: "";
