@@ -16,6 +16,12 @@ npx http-server .
 docker run --rm --volume="${PWD}:/srv/jekyll:Z" --publish 4100:4000 jekyll/jekyll jekyll serve --force-polling
 ```
 
-## Агент Claude для задач
+## Агенты: Claude и Codex
 
-Issue можно поручить агенту Claude: повесьте метку `claude` или напишите `@claude` в комментарии. Локально то же самое делает `claude "/fix-issue <номер>"`. Подробности в [docs/claude-agent.md](docs/claude-agent.md).
+Правила для ИИ-агентов — в [AGENTS.md](AGENTS.md) (Claude Code читает их через `CLAUDE.md`). Перед коммитом запускайте проверку:
+
+```shell
+python scripts/check.py
+```
+
+Issue можно поручить агенту Claude прямо в GitHub (метка `claude` или `@claude` в комментарии) или доработать локально в Claude Code или Codex. Подробности — в [docs/agents.md](docs/agents.md).

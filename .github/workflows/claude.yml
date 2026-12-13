@@ -3,7 +3,7 @@
 # Как запустить (нужны права на запись в репозиторий):
 #   - повесить на Issue метку `claude`;
 #   - или написать в Issue / PR комментарий с `@claude` и задачей.
-# Правила работы агента лежат в CLAUDE.md. Настройка: docs/claude-agent.md.
+# Правила работы агента лежат в AGENTS.md (CLAUDE.md подключает его). Настройка: docs/agents.md.
 
 name: Claude
 
@@ -50,6 +50,8 @@ jobs:
         with:
           fetch-depth: 1
 
+      - run: pip install pyyaml
+
       - uses: anthropics/claude-code-action@v1
         with:
           # Один из двух секретов репозитория (Settings → Secrets and variables → Actions).
@@ -61,4 +63,4 @@ jobs:
           track_progress: true
           claude_args: |
             --max-turns 40
-            --allowedTools "Bash(node --check:*),Bash(python3 -m json.tool:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*)"
+            --allowedTools "Bash(python3 scripts/check.py),Bash(node --check:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*)"
