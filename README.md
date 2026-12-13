@@ -15,3 +15,7 @@ npx http-server .
 ```shell
 docker run --rm --volume="${PWD}:/srv/jekyll:Z" --publish 4100:4000 jekyll/jekyll jekyll serve --force-polling
 ```
+
+## Агент Claude для задач
+
+Issue можно поручить агенту Claude: повесьте метку `claude` или напишите `@claude` в комментарии. Локально то же самое делает `claude "/fix-issue <номер>"`. Подробности в [docs/claude-agent.md](docs/claude-agent.md).
